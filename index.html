@@ -197,13 +197,14 @@ const ATUR = {
   hargaNormal: 179000,                        // harga mulai tanggal di bawah
   naikMulai: '2027-01-15T00:00:00+07:00',     // 15 Januari 2027 jam 00.00 WIB. Harga di form.id HARUS diganti di waktu yang sama
   hargaAP: 129000, hargaAE: 99000,            // harga satuan yang lagi berlaku di LP masing-masing (jadi harga coret)
-  checkout: '',                               // link checkout paket. Kosong = tombolnya "Segera dibuka"
-  pixel: ''                                   // ID Meta Pixel. Kosong = pixel mati
+  checkout: '/checkout',                      // halaman checkout.html (form.id produk "budling"). Kosong = tombolnya "Segera dibuka"
+  pixel: '1759033029049324'                   // Meta Pixel "Bundling aeap", harus sama dengan PIXEL di checkout.html. Kosong = pixel mati
 };
 // ========================
 {
   const $$ = s => [...document.querySelectorAll(s)], rp = n => 'Rp' + n.toLocaleString('id-ID'), isi = (s, t) => $$(s).forEach(e => e.textContent = t);
   let ekor = location.search; try { ekor = ekor || sessionStorage.getItem('ekor') || ''; sessionStorage.setItem('ekor', ekor); } catch {}
+  const fbc = new URLSearchParams(ekor).get('fbclid'); if (fbc && !/_fbc=/.test(document.cookie)) document.cookie = `_fbc=fb.1.${Date.now()}.${fbc};path=/;max-age=7776000;SameSite=Lax`;
   let harga;
   const pasang = () => {
     const promo = Date.now() < Date.parse(ATUR.naikMulai); harga = promo ? ATUR.hargaPromo : ATUR.hargaNormal;
@@ -229,10 +230,12 @@ const ATUR = {
   const LK = $$('[data-lk]'); LK.forEach(b => b.onclick = () => buka('Contoh lembar kerja dan sertifikat', LK.map(x => [x.firstChild.getAttribute('src'), x.getAttribute('aria-label').replace('Perbesar c', 'C')]), +b.dataset.lk));
   dlg.querySelectorAll('[data-i]').forEach(b => b.onclick = () => tampil(ke + +b.dataset.i)); $i('itutup').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
   dlg.onkeydown = e => { if (e.key === 'ArrowRight') tampil(ke + 1); if (e.key === 'ArrowLeft') tampil(ke - 1); };
-  if (ATUR.pixel) {
+  // file form checkout diunduh duluan begitu orangnya scroll, biar pas dibuka udah siap
+  if (ATUR.checkout) addEventListener('scroll', () => ['https://cache.form.id/embed-form.js', 'https://lebihfit.form.id/app.js'].forEach(u => document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', as: 'script', href: u }))), { once: true, passive: true });
+  if (ATUR.pixel && location.protocol !== 'file:') {
     const f = window.fbq = (...a) => f.callMethod ? f.callMethod(...a) : f.queue.push(a); window._fbq = f; f.push = f; f.loaded = true; f.version = '2.0'; f.queue = []; f.disablePushState = true;
     document.head.append(Object.assign(document.createElement('script'), { async: true, src: 'https://connect.facebook.net/en_US/fbevents.js' }));
-    fbq('init', ATUR.pixel); fbq('track', 'PageView'); fbq('track', 'ViewContent', { content_name: 'Anak Pinter + Atur Emosi', content_type: 'product', value: harga, currency: 'IDR' });
+    fbq('init', ATUR.pixel); fbq('track', 'PageView'); fbq('track', 'ViewContent', { content_name: 'Jadi Anak Pinter', content_type: 'product', value: harga, currency: 'IDR' });
   }
 }
 </script>
